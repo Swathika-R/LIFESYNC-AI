@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}{% if entry %}Edit Entry{% else %}Log Today{% endif %} – LifeSync AI{% endblock %}
+{% block page_title %}{% if entry %}Edit Entry{% else %}Log Today's Habits{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="form-card">
+      <h5 class="form-card-title">
+        <i class="fas fa-{% if entry %}edit{% else %}plus-circle{% endif %} me-2 text-primary"></i>
+        {% if entry %}Edit Entry for {{ entry.date }}{% else %}Daily Habit Entry{% endif %}
+      </h5>
+
+      <form method="POST">
+        <div class="row g-3">
+          <!-- Date -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">📅 Date</label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ today }}" max="{{ today }}" required/>
+          </div>
+
+          <!-- Study Hours -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">📚 Study Hours</label>
+            <input type="number" name="study_hours" class="form-control range-input"
+                   min="0" max="20" step="0.5"
+                   value="{{ entry.study_hours if entry else '' }}"
+                   placeholder="e.g. 6" required/>
+          </div>
+
+          <!-- Sleep Hours -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">😴 Sleep Hours</label>
+            <input type="number" name="sleep_hours" class="form-control"
+                   min="0" max="24" step="0.5"
+                   value="{{ entry.sleep_hours if entry else '' }}"
+                   placeholder="e.g. 7.5" required/>
+          </div>
+
+          <!-- Exercise -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">🏃 Exercise (minutes)</label>
+            <input type="number" name="exercise_minutes" class="form-control"
+                   min="0" max="300" step="5"
+                   value="{{ entry.exercise_minutes if entry else '' }}"
+                   placeholder="e.g. 30" required/>
+          </div>
+
+          <!-- Screen Time -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">📱 Screen Time (hours)</label>
+            <input type="number" name="screen_time" class="form-control"
+                   min="0" max="24" step="0.5"
+                   value="{{ entry.screen_time if entry else '' }}"
+                   placeholder="e.g. 4" required/>
+          </div>
+
+          <!-- Water Intake -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">💧 Water Intake (litres)</label>
+            <input type="number" name="water_intake" class="form-control"
+                   min="0" max="10" step="0.1"
+                   value="{{ entry.water_intake if entry else '' }}"
+                   placeholder="e.g. 2.5" required/>
+          </div>
+
+          <!-- Stress Level -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              😰 Stress Level: <span id="stressVal">{{ entry.stress_level if entry else 5 }}</span>/10
+            </label>
+            <input type="range" name="stress_level" class="form-range" min="1" max="10"
+                   value="{{ entry.stress_level if entry else 5 }}"
+                   oninput="document.getElementById('stressVal').textContent=this.value"/>
+          </div>
+
+          <!-- Mood -->
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              😊 Mood: <span id="moodVal">{{ entry.mood if entry else 5 }}</span>/10
+            </label>
+            <input type="range" name="mood" class="form-range" min="1" max="10"
+                   value="{{ entry.mood if entry else 5 }}"
+                   oninput="document.getElementById('moodVal').textContent=this.value"/>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-save me-2"></i>{% if entry %}Update Entry{% else %}Save Entry{% endif %}
+          </button>
+          <a href="{{ url_for('entries') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

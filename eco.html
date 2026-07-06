@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Eco Tracker – LifeSync AI{% endblock %}
+{% block page_title %}Eco Impact Tracker{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Input Form -->
+  <div class="col-lg-5">
+    <div class="form-card">
+      <h5 class="form-card-title">
+        <i class="fas fa-leaf me-2 text-success"></i>Log Eco Data
+      </h5>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">📅 Date</label>
+          <input type="date" name="date" class="form-control" value="{{ today }}" max="{{ today }}" required/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">⚡ Electricity Used (kWh)</label>
+          <input type="number" name="electricity_kwh" class="form-control"
+                 min="0" max="100" step="0.1" placeholder="e.g. 3.5" required/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">🚿 Water Used (litres)</label>
+          <input type="number" name="water_litres" class="form-control"
+                 min="0" max="1000" step="1" placeholder="e.g. 120" required/>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold">🛍️ Plastic Items Used</label>
+          <input type="number" name="plastic_items" class="form-control"
+                 min="0" max="50" step="1" placeholder="e.g. 2" required/>
+        </div>
+        <button type="submit" class="btn btn-success w-100">
+          <i class="fas fa-save me-2"></i>Save Eco Entry
+        </button>
+      </form>
+    </div>
+
+    <!-- Eco Recommendations -->
+    <div class="rec-card mt-3">
+      <div class="rec-title"><i class="fas fa-seedling me-2 text-success"></i>Eco Tips</div>
+      {% for r in eco_recs %}
+        <div class="rec-item">
+          <span class="rec-icon">{{ r.icon }}</span>
+          <p class="rec-text mb-0">{{ r.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Eco History -->
+  <div class="col-lg-7">
+    <div class="form-card">
+      <h5 class="form-card-title">
+        <i class="fas fa-history me-2 text-info"></i>Eco History (Last 14 Days)
+      </h5>
+      {% if eco_entries %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>⚡ Electricity</th>
+              <th>🚿 Water</th>
+              <th>🛍️ Plastic</th>
+              <th>🌱 Eco Score</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in eco_entries %}
+            <tr>
+              <td class="fw-semibold">{{ e.date }}</td>
+              <td>{{ e.electricity_kwh }} kWh</td>
+              <td>{{ e.water_litres }} L</td>
+              <td>{{ e.plastic_items }}</td>
+              <td>
+                <div class="progress" style="height:18px; min-width:80px;">
+                  <div class="progress-bar {% if e.eco_score >= 70 %}bg-success{% elif e.eco_score >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                       style="width:{{ e.eco_score }}%">{{ e.eco_score }}</div>
+                </div>
+              </td>
+              <td>
+                <form method="POST" action="{{ url_for('delete_eco', eco_id=e.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete this eco entry?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-leaf fa-3x text-muted mb-3"></i>
+          <p class="text-muted">No eco entries yet. Start tracking your impact!</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

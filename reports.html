@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Reports – LifeSync AI{% endblock %}
+{% block page_title %}Weekly Reports{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-auto">
+    <a href="{{ url_for('download_csv') }}" class="btn btn-success">
+      <i class="fas fa-file-csv me-2"></i>Download CSV
+    </a>
+  </div>
+  <div class="col-auto">
+    <a href="{{ url_for('download_pdf') }}" class="btn btn-danger">
+      <i class="fas fa-file-pdf me-2"></i>Download PDF
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Wellness Summary -->
+  <div class="col-12">
+    <div class="form-card">
+      <h5 class="form-card-title">
+        <i class="fas fa-heartbeat me-2 text-primary"></i>Wellness – Last 7 Days
+      </h5>
+      {% if entries %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Date</th><th>Study</th><th>Sleep</th><th>Exercise</th>
+              <th>Screen</th><th>Stress</th><th>Mood</th>
+              <th>Burnout %</th><th>Productivity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in entries %}
+            <tr>
+              <td class="fw-semibold">{{ e.date }}</td>
+              <td>{{ e.study_hours }}h</td>
+              <td>{{ e.sleep_hours }}h</td>
+              <td>{{ e.exercise_minutes }}min</td>
+              <td>{{ e.screen_time }}h</td>
+              <td>
+                <span class="badge {% if e.stress_level >= 7 %}bg-danger{% elif e.stress_level >= 4 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                  {{ e.stress_level }}/10
+                </span>
+              </td>
+              <td>
+                <span class="badge {% if e.mood >= 7 %}bg-success{% elif e.mood >= 4 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                  {{ e.mood }}/10
+                </span>
+              </td>
+              <td>
+                <span class="fw-bold {% if e.burnout_risk >= 70 %}text-danger{% elif e.burnout_risk >= 40 %}text-warning{% else %}text-success{% endif %}">
+                  {{ e.burnout_risk }}%
+                </span>
+              </td>
+              <td>
+                <span class="fw-bold text-primary">{{ e.productivity_score }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state">
+          <p class="text-muted">No wellness entries for this week.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Eco Summary -->
+  <div class="col-12">
+    <div class="form-card">
+      <h5 class="form-card-title">
+        <i class="fas fa-leaf me-2 text-success"></i>Eco Impact – Last 7 Days
+      </h5>
+      {% if eco_entries %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Date</th><th>Electricity (kWh)</th>
+              <th>Water (L)</th><th>Plastic Items</th><th>Eco Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in eco_entries %}
+            <tr>
+              <td class="fw-semibold">{{ e.date }}</td>
+              <td>{{ e.electricity_kwh }}</td>
+              <td>{{ e.water_litres }}</td>
+              <td>{{ e.plastic_items }}</td>
+              <td>
+                <span class="fw-bold {% if e.eco_score >= 70 %}text-success{% elif e.eco_score >= 40 %}text-warning{% else %}text-danger{% endif %}">
+                  {{ e.eco_score }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state">
+          <p class="text-muted">No eco entries for this week.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
